@@ -91,24 +91,4 @@ fn link_swift_bridge(swift_bin_dir: &str) {
     println!("cargo:rustc-link-lib=framework=Foundation");
     println!("cargo:rustc-link-lib=framework=CoreAudio");
     println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
-
-    match Command::new("xcode-select").arg("-p").output() {
-        Ok(output) if output.status.success() => {
-            let xcode = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            println!(
-                "cargo:rustc-link-arg=-Wl,-rpath,{xcode}/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx"
-            );
-        }
-        Ok(output) => {
-            println!(
-                "cargo:warning=`xcode-select -p` exited non-zero (status={:?}); Swift runtime rpaths were not added.",
-                output.status.code()
-            );
-        }
-        Err(error) => {
-            println!(
-                "cargo:warning=`xcode-select` could not be invoked ({error}); Swift runtime rpaths were not added."
-            );
-        }
-    }
 }
