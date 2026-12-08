@@ -1,5 +1,6 @@
 import AudioToolbox
 import AVFAudio
+import CoreFoundation
 import Foundation
 
 let AU_OK: Int32 = 0
@@ -182,11 +183,12 @@ func jsonCompatible(_ value: Any?) -> Any {
     guard let value else { return NSNull() }
 
     switch value {
-    case let bool as Bool:
-        return bool
     case let string as String:
         return string
     case let number as NSNumber:
+        if CFGetTypeID(number) == CFBooleanGetTypeID() {
+            return number.boolValue
+        }
         return number
     case let array as [Any]:
         return array.map(jsonCompatible)
