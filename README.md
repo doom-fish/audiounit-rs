@@ -107,7 +107,7 @@ Enable the `async` feature for executor-agnostic streams. Each stream owns a cap
 
 ```toml
 [dependencies]
-audiounit = { version = "0.4", features = ["async"] }
+audiounit = { version = "0.5", features = ["async"] }
 ```
 
 ```rust,no_run
