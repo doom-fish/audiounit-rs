@@ -224,17 +224,25 @@ func instantiateAVAudioUnitSync(
     options: AudioComponentInstantiationOptions,
     timeoutSeconds: TimeInterval = 15
 ) -> Result<AVAudioUnit, Error> {
+    final class ResultBox<T>: @unchecked Sendable {
+        let lock = NSLock()
+        var value: Result<T, Error>?
+    }
     let semaphore = DispatchSemaphore(value: 0)
-    var result: Result<AVAudioUnit, Error>?
+    let box = ResultBox<AVAudioUnit>()
 
     AVAudioUnit.instantiate(with: description, options: options) { unit, error in
+        let outcome: Result<AVAudioUnit, Error>
         if let unit {
-            result = .success(unit)
+            outcome = .success(unit)
         } else if let error {
-            result = .failure(error)
+            outcome = .failure(error)
         } else {
-            result = .failure(makeBridgeError("AVAudioUnit instantiation returned nil without an error", code: Int(AU_INSTANTIATE_FAILED)))
+            outcome = .failure(makeBridgeError("AVAudioUnit instantiation returned nil without an error", code: Int(AU_INSTANTIATE_FAILED)))
         }
+        box.lock.lock()
+        box.value = outcome
+        box.lock.unlock()
         semaphore.signal()
     }
 
@@ -242,6 +250,9 @@ func instantiateAVAudioUnitSync(
         return .failure(makeBridgeError("AVAudioUnit instantiation timed out after \(timeoutSeconds)s", code: Int(AU_TIMED_OUT)))
     }
 
+    box.lock.lock()
+    let result = box.value
+    box.lock.unlock()
     return result ?? .failure(makeBridgeError("AVAudioUnit instantiation completed without a result", code: Int(AU_UNKNOWN)))
 }
 
@@ -250,17 +261,25 @@ func instantiateAUAudioUnitSync(
     options: AudioComponentInstantiationOptions,
     timeoutSeconds: TimeInterval = 15
 ) -> Result<AUAudioUnit, Error> {
+    final class ResultBox<T>: @unchecked Sendable {
+        let lock = NSLock()
+        var value: Result<T, Error>?
+    }
     let semaphore = DispatchSemaphore(value: 0)
-    var result: Result<AUAudioUnit, Error>?
+    let box = ResultBox<AUAudioUnit>()
 
     AUAudioUnit.instantiate(with: description, options: options) { unit, error in
+        let outcome: Result<AUAudioUnit, Error>
         if let unit {
-            result = .success(unit)
+            outcome = .success(unit)
         } else if let error {
-            result = .failure(error)
+            outcome = .failure(error)
         } else {
-            result = .failure(makeBridgeError("AUAudioUnit instantiation returned nil without an error", code: Int(AU_INSTANTIATE_FAILED)))
+            outcome = .failure(makeBridgeError("AUAudioUnit instantiation returned nil without an error", code: Int(AU_INSTANTIATE_FAILED)))
         }
+        box.lock.lock()
+        box.value = outcome
+        box.lock.unlock()
         semaphore.signal()
     }
 
@@ -268,6 +287,9 @@ func instantiateAUAudioUnitSync(
         return .failure(makeBridgeError("AUAudioUnit instantiation timed out after \(timeoutSeconds)s", code: Int(AU_TIMED_OUT)))
     }
 
+    box.lock.lock()
+    let result = box.value
+    box.lock.unlock()
     return result ?? .failure(makeBridgeError("AUAudioUnit instantiation completed without a result", code: Int(AU_UNKNOWN)))
 }
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+### Fixed
+
+- Synchronize `AVAudioUnit` and `AUAudioUnit` instantiation callback results with `NSLock`-guarded boxes.
+- Annotate lock-protected MIDI capture state and associated-object keys with `nonisolated(unsafe)` for Swift strict concurrency.
+
 ## [0.5.0] - 2026-12-09
 
 ### Changed

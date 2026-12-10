@@ -47,12 +47,12 @@ private final class MessageChannelHandle {
     }
 }
 
-private let musicalContextKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
-private let transportStateKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
-private let midiOutputCapturesKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
-private let midiOutputEventListCapturesKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+private nonisolated(unsafe) let musicalContextKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+private nonisolated(unsafe) let transportStateKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+private nonisolated(unsafe) let midiOutputCapturesKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+private nonisolated(unsafe) let midiOutputEventListCapturesKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
 private let midiCaptureLock = NSLock()
-private var nextMidiCaptureID = 1
+private nonisolated(unsafe) var nextMidiCaptureID = 1
 
 public typealias RenderObserverCallback = @convention(c) (
     UnsafeMutableRawPointer?,
